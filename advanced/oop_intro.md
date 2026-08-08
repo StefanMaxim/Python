@@ -57,16 +57,18 @@ int main() {
 }
 
 ```
-1. At first, this command is just characters on disk:
+1. At first, this command is just characters on disk (can see by opening file with Hex Editor in VSCODE):
 i n t  x  =  4 2 ;
 
 2. Compiler processes it, and understands:
 - create a variable named x
 - its type is int
 - initialize it with value 42
+This information is then stored in the compiler
 
 3. Compiler generates the assembly code(opcode) representing that line
 on 64 bit x86, might look something like:
+(use gcc -S main.c -o main.s t see it)
 
 ```assembly
 mov DWORD PTR [rbp-4], 42
@@ -85,10 +87,39 @@ Breakdown:
     - 42 the immediate (constant) to write 
 
 **NOTICE** there is no "x" in this command! X only exists for debugging purposes. Its now all just memory and addresses!
+C source
+   │
+   │  "x is an int called x"
+   ▼
+AST
+   │
+   │  "x is local variable #17"
+   ▼
+Intermediate Representation (IR)
+   │
+   │  "this value lives in stack slot 3"
+   ▼
+Machine-level representation
+   │
+   │  "[rbp-4]"
+   ▼
+Assembly
+   │
+   │  "memory address"
+   ▼
+Machine code
+   │
+   │  "bytes: 89 45 FC ..."
+   ▼
+CPU
 
 4. Assembler converts the assembly code into bytes (machine code)
 
 exe: C7 45 FC 2A 00 00 00 (last 4 bytes are the number in binary, little endian)
+(**NOTE**: doesnt necessarily write one byte at a time, harware just writes the whole thing, with 2A going to lowest address and working its way up from there.):
+write 0x12345678 to 0x1000:
+conceptually, 0x1000 gets LSB (78), then 0x1001 get next lbs (56) etc up to 0x103 (SO YES IT STARTS LOW, AND WORKS ITS WAY
+TO HIGHER ADDRESSES)
 
 And the resulting bytes are stored in some executable file (like the linux ELF, read about that). which also contains:
 - machine code
@@ -121,6 +152,9 @@ mov DWORD PTR [rbp-4], 42
 
 Suppose RBP = 0x7fffffffe000
 RBP-4 => 0x7fffffffdffc
+(RECALL: RBP is a pointer to the top of the stack, which happens to house the address of the previous stack frames rbp)
+(this creates a linked list of stacks that are critical for debugging)
+however, the address itself can be thought as the top of the function (look at stack notes)
 
 Thus, the instruction means "memory at 0x7fffffffdffc = 42"
 
@@ -190,14 +224,44 @@ mov eax, DWORD PTR [rbp-4] **NOTICE: ONLY THE COMPILER KNOWS WHAT "X" MEANS, OTH
 and the stuff is repeated
 
 
-
-
-
-
-
 The compiler knows that that specific memory address / CPU register can be interpreted as an int (by reading it, and the)
 and then generates instructions that treat those bits as an integer.
 
+### Back to Memory as bytes
 
+#### Structs
+
+suppose you have 
+
+struct Person {
+    char* name; //**NOTE** CAN be an array, just specify size char[50] name (but this way not dynamic and can waste space)
+    //thus, better to use a dynamic string
+    int age;
+}
+or
+typedef struct {
+    char* name;
+    int age;
+} Person;
+
+the struct, now aliased to "Person" now establishes the layout:
+Beginning of Person
+        │
+        ▼
+┌────────────────────┐
+│ pointer to name    │
+├────────────────────┤
+│ integer age        │
+├────────────────────┤
+│ possible padding   │
+└────────────────────┘ //padding bc C often likes to use 8-byte alignment. Useful for address math + SIMD if needed
+
+if 
+Person *p;
+p->age will use the compiler's known offset of age, and add that to the address stored in p.
+**NOTICE** the bytes do not identify themselves as a Person. It just behaves like it because program follows layout and
+lifetime rules associated with that struct.
+
+#### Malloc
 
 
