@@ -263,5 +263,71 @@ p->age will use the compiler's known offset of age, and add that to the address 
 lifetime rules associated with that struct.
 
 #### Malloc
+Malloc itself does not create OOP objects!
+
+to allocate space for the object in C:
+
+struct Person *p = malloc(sizeof(struct Person));
+
+**SIZEOF**
+one of few functions that do not decay arrays and other objects to pointers
+sizeof(variable)
+sizeof(type) (returns size_t, aka unsigned int so use %zu to display)
+remember to dereference the pointer to see the size of the thing it references
+
+malloc takes in a number of bytes, and returns an address representing the start of the allocated memory in the heap.
+**KEY**
+HOWEVER, THAT MEMORY IS JUST ALLOCATED! IT IS GUARENTEED TO BE FREE AND NOT EAT INTO SOMETHING THAT EXISTS.
+That being said, there is no name string and age that exists there yet. you have to initialize it via:
+
+```c
+struct Person *person_create(const char *name, int age) {
+    struct Person *p = malloc(sizeof *p);
+
+    if (p == NULL) {
+        return NULL;
+    }
+
+    p->name = strdup(name); //here, the left is a pointer to a char, same as (*p).name
+
+    if (p->name == NULL) {
+        free(p);
+        return NULL;
+    }
+
+    p->age = age; //left is an integer
+    return p;
+}
+```
+and eventually disband them via:
+
+```c
+void person_destroy(struct Person *p) {
+    if (p == NULL) {
+        return;
+    }
+
+    free(p->name); 
+    free(p); //dont have to free the int bc its inside of the struct, the string however can be somewhere else, pointed
+    //to by the pointer char *name, which can be in a different place
+}
+```
+
+Thus, there are several key ideas at play here:
+
+1. Allocation:
+Obtain raw storage.
+
+2. Initialization:
+Put the storage into a valid starting state.
+
+3. Use:
+Operate on the valid representation.
+
+4. Finalization:
+Release resources owned by the value.
+
+5. Deallocation:
+Return its storage to an allocator.
 
 
