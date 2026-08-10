@@ -28,7 +28,7 @@ Other implementations, like Pypy exist, but this is the most common
 Every running process has a virtual memory space (read up on processes to get the gist). Conceptually, it resembles a large array of bytes:
 
 Address        Contents
-0x1000         01101010
+0x1000         01101010 
 0x1001         00000001
 0x1002         11100010
 ...
@@ -64,7 +64,7 @@ i n t  x  =  4 2 ;
 - create a variable named x
 - its type is int
 - initialize it with value 42
-This information is then stored in the compiler
+This information is then stored in the compiler 
 
 3. Compiler generates the assembly code(opcode) representing that line
 on 64 bit x86, might look something like:
@@ -81,8 +81,11 @@ Breakdown:
 
     - PTR is pointer, it tells the assembler that the thing inside the [] is a memory address
 
-    - [rbp-4] = address of the Register Base Pointer minus 4 (look at stack notes to understand why) (loosely, stack expands into
-    - low memory, and -4 bc need 4 bytes of space in the current stack frame to write) (also, [] means access the memory at that point, dont just use the address, but actualy dereference it and use what remains)
+    - [rbp-4] = address of the Register Base Pointer minus 4 (look at stack notes to understand why) (loosely, new function means new stack frame, and the first thing you do it push the previous rbp on the stack. by RSP-8, then print
+    it there. Then, rsp moves down to create new variables. Thus, RBP functions like the "top" of the function, since
+    above it is the 8 bytes for the address of the previous rbp, and then the above that is the previous calling function's
+    stack frame. Thus, you -4 from the rbp (which equals the rsp) to allocate 4 bytes for the int, and then print it there.
+    (confusing, i know, just read the stack notes)
 
     - 42 the immediate (constant) to write 
 
@@ -144,6 +147,7 @@ OS creates a new process + virtual memory space according to the loader and the 
 |                    |
 | Stack              |
 | grows downward     |
+|   (low addresses)  |
 +--------------------+ 0xFFFFF
 
 6. CPU begins execution of the instructions
@@ -244,7 +248,8 @@ typedef struct {
     int age;
 } Person;
 
-the struct, now aliased to "Person" now establishes the layout:
+Here, you created a new struct, with the tag "struct Person" in the struct namespace
+the anonymous struct, now aliased to "Person" now establishes the layout:
 Beginning of Person
         │
         ▼
@@ -257,15 +262,28 @@ Beginning of Person
 └────────────────────┘ //padding bc C often likes to use 8-byte alignment. Useful for address math + SIMD if needed
 
 if 
-Person *p;
-p->age will use the compiler's known offset of age, and add that to the address stored in p.
+Person *p; (this declares + defined a variable of type Person Pointer, size 8 bytes)
+p->age will use the compiler's known offset of age, and add that to the address stored in p.(NOTE: assuming allocated
+the Person object, as right now its just as a pointer)
 **NOTICE** the bytes do not identify themselves as a Person. It just behaves like it because program follows layout and
 lifetime rules associated with that struct.
+
+
 
 #### Malloc
 Malloc itself does not create OOP objects!
 
 to allocate space for the object in C:
+
+**OBJECTS IN C**
+Object = region in memory that can represent values
+(when you int x = 42; there is an int object associated with x created in memory that represents the integer 42)
+
+Value = abstract concept, representing the idea that the object represents
+
+Type = describes the set of values that an object can have and its size in memory
+
+Ientifier = the literal "x" used to refer to the object
 
 struct Person *p = malloc(sizeof(struct Person));
 
