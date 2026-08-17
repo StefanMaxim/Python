@@ -6,7 +6,7 @@ To understand Python, first understand its layers of abstraction:
 
 Your Python program
         ↓
-Python's object model
+Python's object/Language model
         ↓
 CPython's C implementation
         ↓

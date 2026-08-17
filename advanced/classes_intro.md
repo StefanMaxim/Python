@@ -6,7 +6,7 @@ They are exclusively the 4bytes that they occupy, nothing more nothing less.
 They are referred to by some pointer to the starting address, and the compiler keeps track of its size, so it knows
 how much to read and from where. 
 
-The same is true for Java, only it also implements OOP aspects of objects, used for the Object Class of the primitive wrapper classes and general objects
+The same is true for Java, only it uses references rather than pointers for those objects, and pass by value for the rest. It also implements OOP aspects of objects, used for the Object Class of the primitive wrapper classes and general objects
 
 In Python, EVERYTHING IS A CLASS/OBJECT (read definitions for these basic understandings)
 Even things that would be primitives in other languages are objects here
@@ -34,7 +34,7 @@ Here:
 - the class of "int" is type
 
 Conceptually:
-x ────────────────► integer object 5
+x(name) ────────────────► integer object 5
                          │
                          │ type
                          ▼
@@ -61,7 +61,8 @@ Given some class:
 class Person:
     def __new__(cls, name):
         print("Creating memory/object")
-        return super().__new__(cls)
+        return super().__new__(cls) #super() returns the super of that object, in this case type, since thats person's
+        #metaclass
 
     def __init__(self, name):
         print("Initializing object")
@@ -71,10 +72,14 @@ Calling it:
 
 Sally = Person("Sally")
 
+
 Roughly does this pseudocode process:
 
 1. 
 obj = Person.__new__(Person,"Sally")
+
+which in turn invokes:
+super().__new__(cls=Person) to actually make the obj
 
 2. 
 if isinstance(obj,Person):
